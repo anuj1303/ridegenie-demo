@@ -31,6 +31,10 @@ ridegenie.install("india-ridegenie")
 
 > Want the bleeding edge (unreleased `main`)? `%pip install git+https://github.com/anuj1303/ridegenie-demo.git`
 
+> **Not on Free Edition?** The default catalog `workspace` only exists on Free Edition. On any other
+> workspace, pass your own catalog: `ridegenie.install("india-ridegenie", catalog="your_catalog")`.
+> (If you skip this, the installer fails fast and lists the catalogs available to you.)
+
 That's it. The installer prints links to your Genie Space, Dashboard, and App when it finishes.
 
 > **Prerequisite:** a running **SQL Warehouse** (the *Serverless Starter Warehouse* is enough).

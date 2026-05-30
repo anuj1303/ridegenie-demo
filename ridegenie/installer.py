@@ -131,6 +131,7 @@ class Installer:
         print(f"    workspace : {self.host}")
         print(f"    user      : {self.user}\n")
 
+        self.validate_catalog()      # fail fast (before spinning up a warehouse)
         self.resolve_warehouse()
         self.load_data()
         self.create_genie()
@@ -143,7 +144,32 @@ class Installer:
                 _log("app", "data + Genie + dashboard are installed; see README to deploy the app manually.")
         self.summary()
 
-    # -- 0. warehouse ------------------------------------------------------
+    # -- 0a. catalog -------------------------------------------------------
+    def validate_catalog(self):
+        """Fail fast with guidance if the target catalog doesn't exist.
+
+        The default catalog 'workspace' only exists on Databricks Free Edition;
+        on other workspaces the user must pass catalog=<their catalog>.
+        """
+        try:
+            names = [c.name for c in self.w.catalogs.list()]
+        except Exception:
+            return  # can't list catalogs (perms) — let the first SQL surface any error
+        if self.catalog in names:
+            _log("catalog", f"{self.catalog} ✓")
+            return
+        hidden = {"system", "samples", "__databricks_internal"}
+        usable = [n for n in names if n not in hidden]
+        listing = ", ".join(usable[:15]) if usable else "(none visible to you)"
+        raise RuntimeError(
+            f"Catalog '{self.catalog}' was not found in this workspace.\n"
+            f"   The default 'workspace' catalog only exists on Databricks Free Edition.\n"
+            f"   Re-run install() with a catalog you can use, e.g.:\n"
+            f"       ridegenie.install('{self.demo}', catalog='{(usable or ['my_catalog'])[0]}')\n"
+            f"   Catalogs available to you: {listing}"
+        )
+
+    # -- 0b. warehouse -----------------------------------------------------
     def resolve_warehouse(self):
         if self.warehouse_id:
             _log("warehouse", f"using {self.warehouse_id}")
