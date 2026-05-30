@@ -1,0 +1,16 @@
+command:
+  - "uvicorn"
+  - "app:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+
+# IDs are injected from the app's attached resources (sql-warehouse, genie).
+env:
+  - name: "WAREHOUSE_ID"
+    valueFrom: "sql-warehouse"
+  - name: "GENIE_SPACE_ID"
+    valueFrom: "genie"
+  - name: "HOTSPOTS_VIEW"
+    value: "workspace.india_rides_workshop.pickup_hotspots"

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ridegenie"
+version = "0.1.0"
+description = "One-line installer for the India RideGenie Databricks demo (data + Genie + AI/BI dashboard + app)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Anuj Lathi" }]
+keywords = ["databricks", "genie", "ai-bi", "geospatial", "demo", "dbdemos"]
+dependencies = [
+  "databricks-sdk>=0.33.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/anuj1303/ridegenie-demo"
+
+[tool.setuptools]
+packages = ["ridegenie"]
+
+[tool.setuptools.package-data]
+ridegenie = [
+  "conf/*.json",
+  "sql/*.sql",
+  "genie/*.md",
+  "dashboards/*.json",
+  "data/*.gz",
+  "app/*.py",
+  "app/*.yaml",
+  "app/*.txt",
+  "app/static/*",
+]

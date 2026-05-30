@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>India RideGenie</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+<style>
+  :root{ --accent:#FF3621; --amber:#FFAB00; --green:#00A972; --ink:#1b1f24; --muted:#6b7280; --line:#e5e7eb; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#f7f8fa}
+  header{padding:14px 20px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  header h1{font-size:1.25rem;margin:0;font-weight:800}
+  header .sub{color:var(--muted);font-size:.85rem}
+  .wrap{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;padding:16px;height:calc(100vh - 60px)}
+  #map{height:100%;border-radius:12px;border:1px solid var(--line)}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto}
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  select{flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .pill{display:inline-block;background:#FFF3E0;color:var(--accent);padding:2px 10px;border-radius:12px;font-size:.78rem;font-weight:600;margin:0 6px 6px 0}
+  .pill.gray{background:#eef0f3;color:#444}
+  textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;resize:vertical;min-height:74px}
+  button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer;width:100%;font-size:.95rem}
+  button:disabled{opacity:.55;cursor:default}
+  .ans h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px}
+  .md{font-size:.95rem;line-height:1.5}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin-top:4px}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+  th{background:#f3f4f6}
+  pre{background:#0f1115;color:#e6e6e6;border-radius:8px;padding:12px;overflow:auto;font-size:.8rem}
+  .hint{color:var(--muted);font-size:.85rem;background:#f3f4f6;border-radius:8px;padding:10px;margin-bottom:10px}
+  .spinner{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛺 India RideGenie</h1>
+  <span class="sub">Jump to a city, draw a box, and ask in plain English — Genie writes the SQL. Fares in ₹.</span>
+</header>
+
+<div class="wrap">
+  <div id="map"></div>
+
+  <div class="panel">
+    <div class="row">
+      <label for="city" style="font-size:.85rem;color:var(--muted)">Fly to:</label>
+      <select id="city">
+        <option value="all" selected>All India</option>
+        <option value="Bengaluru">Bengaluru</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Pune">Pune</option>
+        <option value="Kolkata">Kolkata</option>
+        <option value="Ahmedabad">Ahmedabad</option>
+        <option value="Gurugram">Gurugram</option>
+        <option value="Noida">Noida</option>
+        <option value="Jaipur">Jaipur</option>
+        <option value="Lucknow">Lucknow</option>
+        <option value="Surat">Surat</option>
+        <option value="Kanpur">Kanpur</option>
+        <option value="Nagpur">Nagpur</option>
+        <option value="Indore">Indore</option>
+        <option value="Bhopal">Bhopal</option>
+        <option value="Patna">Patna</option>
+        <option value="Chandigarh">Chandigarh</option>
+        <option value="Coimbatore">Coimbatore</option>
+        <option value="Kochi">Kochi</option>
+        <option value="Visakhapatnam">Visakhapatnam</option>
+        <option value="Vadodara">Vadodara</option>
+        <option value="Guwahati">Guwahati</option>
+        <option value="Bhubaneswar">Bhubaneswar</option>
+        <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+        <option value="Mysuru">Mysuru</option>
+      </select>
+    </div>
+    <div class="hint">Use the ▭ tool (top-left of the map) to draw a rectangle over an area.
+      Clear it with the trash icon to query all of India.</div>
+
+    <div id="selection"><span class="pill gray">No area drawn — querying all of India</span></div>
+
+    <textarea id="q">What are the busiest pickup localities and the average fare?</textarea>
+    <div style="height:8px"></div>
+    <button id="ask">🔮 Ask RideGenie</button>
+
+    <div class="ans" id="answer"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+<script>
+const CITY_VIEW = {
+  all:[[21.5,80.0],5], Bengaluru:[[12.97,77.59],12], Mumbai:[[19.07,72.87],12],
+  Delhi:[[28.61,77.21],11], Hyderabad:[[17.40,78.47],12], Chennai:[[13.05,80.23],12],
+  Pune:[[18.52,73.86],12], Kolkata:[[22.57,88.36],12], Ahmedabad:[[23.02,72.57],12],
+  Gurugram:[[28.46,77.03],12], Noida:[[28.57,77.32],12], Jaipur:[[26.91,75.79],12],
+  Lucknow:[[26.85,80.95],12], Surat:[[21.17,72.83],12], Kanpur:[[26.45,80.33],12],
+  Nagpur:[[21.15,79.09],12], Indore:[[22.72,75.86],12], Bhopal:[[23.26,77.41],12],
+  Patna:[[25.61,85.14],12], Chandigarh:[[30.73,76.78],12], Coimbatore:[[11.02,76.97],12],
+  Kochi:[[9.97,76.28],12], Visakhapatnam:[[17.69,83.22],12], Vadodara:[[22.31,73.18],12],
+  Guwahati:[[26.14,91.74],12], Bhubaneswar:[[20.30,85.82],12],
+  Thiruvananthapuram:[[8.52,76.94],12], Mysuru:[[12.30,76.65],12]
+};
+const map = L.map('map', {preferCanvas:true}).setView(CITY_VIEW.all[0], CITY_VIEW.all[1]);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+  {attribution:'&copy; OpenStreetMap &copy; CARTO', maxZoom:19}).addTo(map);
+
+document.getElementById('city').addEventListener('change', e=>{
+  const v = CITY_VIEW[e.target.value]; if(v) map.flyTo(v[0], v[1]);
+});
+
+let hotspots = [];
+const drawn = new L.FeatureGroup().addTo(map);
+let bbox = null;
+
+map.addControl(new L.Control.Draw({
+  edit:{featureGroup:drawn, edit:false},
+  draw:{polygon:false,polyline:false,circle:false,marker:false,circlemarker:false,
+        rectangle:{shapeOptions:{color:'#FF3621',weight:2,fillOpacity:0.08}}}
+}));
+
+function fareColor(f){ return f==null?'#919191':(f<120?'#00A972':(f<250?'#FFAB00':'#FF3621')); }
+const inr = n => '₹'+Math.round(n).toLocaleString('en-IN');
+
+function renderHotspots(){
+  const maxR = Math.max(...hotspots.map(h=>h.rides),1);
+  hotspots.forEach(h=>{
+    const r = 3 + 15*Math.sqrt(h.rides/maxR);
+    L.circleMarker([h.lat,h.lon], {radius:r, color:fareColor(h.avg_fare), weight:1,
+      fillColor:fareColor(h.avg_fare), fillOpacity:0.55})
+     .bindPopup(`<b>${h.locality}</b>, ${h.city}<br>PIN ${h.pincode}<br>Rides: ${h.rides.toLocaleString('en-IN')}<br>Avg fare: ${inr(h.avg_fare||0)}`)
+     .addTo(map);
+  });
+}
+
+function updateSelection(){
+  const el = document.getElementById('selection');
+  if(!bbox){ el.innerHTML='<span class="pill gray">No area drawn — querying all of India</span>'; return []; }
+  const [a,b,c,d]=bbox;
+  const sel = hotspots.filter(h=> h.lat>=a && h.lat<=b && h.lon>=c && h.lon<=d);
+  const rides = sel.reduce((s,h)=>s+h.rides,0);
+  const cities=[...new Set(sel.map(h=>h.city).filter(Boolean))].join(', ')||'—';
+  el.innerHTML = `<span class="pill">${sel.length} PIN codes</span>`
+    + `<span class="pill">${rides.toLocaleString('en-IN')} rides</span>`
+    + `<span class="pill">${cities}</span>`;
+  return sel.map(h=>h.pincode);
+}
+
+map.on(L.Draw.Event.CREATED, e=>{ drawn.clearLayers(); drawn.addLayer(e.layer);
+  const bnds=e.layer.getBounds(); bbox=[bnds.getSouth(),bnds.getNorth(),bnds.getWest(),bnds.getEast()];
+  updateSelection();
+});
+map.on('draw:deleted', ()=>{ bbox=null; updateSelection(); });
+
+function escapeHtml(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function mdLite(s){ let h=escapeHtml(s); h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); h=h.replace(/^- (.*)$/gm,'• $1'); return h.replace(/\n/g,'<br>'); }
+
+async function ask(){
+  const btn=document.getElementById('ask'); const ans=document.getElementById('answer');
+  const pincodes = updateSelection(); const question = document.getElementById('q').value;
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>RideGenie is thinking…'; ans.innerHTML='';
+  try{
+    const r = await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question, pincodes})});
+    const d = await r.json();
+    let html='';
+    if(d.status && d.status!=='COMPLETED') html += `<div class="hint">Genie status: ${d.status}</div>`;
+    if(d.text) html += `<div class="md">${mdLite(d.text)}</div>`;
+    if(d.columns && d.columns.length && d.rows && d.rows.length){
+      html += '<h3>Result</h3><div style="overflow:auto"><table><tr>'
+        + d.columns.map(c=>`<th>${escapeHtml(c)}</th>`).join('') + '</tr>'
+        + d.rows.slice(0,50).map(row=>'<tr>'+row.map(v=>`<td>${escapeHtml(v==null?'':String(v))}</td>`).join('')+'</tr>').join('')
+        + '</table></div>';
+    }
+    if(d.sql) html += `<h3>SQL generated by Genie</h3><pre>${escapeHtml(d.sql)}</pre>`;
+    if(!html) html='<div class="hint">No answer returned. Try rephrasing or drawing a larger area.</div>';
+    ans.innerHTML=html;
+  }catch(err){ ans.innerHTML=`<div class="hint">Request failed: ${escapeHtml(String(err))}</div>`; }
+  finally{ btn.disabled=false; btn.textContent='🔮 Ask RideGenie'; }
+}
+document.getElementById('ask').addEventListener('click', ask);
+
+fetch('/api/hotspots').then(r=>r.json()).then(d=>{
+  if(d && d.error){ document.getElementById('answer').innerHTML='<div class="hint">Could not load ride data: '+escapeHtml(d.error)+'</div>'; return; }
+  hotspots = Array.isArray(d) ? d : (d.data||[]);
+  if(!hotspots.length){ document.getElementById('answer').innerHTML='<div class="hint">No ride data returned from the warehouse.</div>'; return; }
+  renderHotspots();
+  const lg=L.control({position:'bottomright'});
+  lg.onAdd=function(){ const div=L.DomUtil.create('div');
+    div.style.background='#fff'; div.style.padding='6px 8px'; div.style.border='1px solid #e5e7eb';
+    div.style.borderRadius='8px'; div.style.fontSize='.78rem'; div.style.color='#6b7280';
+    div.innerHTML='Avg fare:<span class="dot" style="background:#00A972"></span>&lt;₹120'
+      +'<span class="dot" style="background:#FFAB00"></span>₹120–250'
+      +'<span class="dot" style="background:#FF3621"></span>₹250+'; return div; };
+  lg.addTo(map);
+}).catch(e=>{ document.getElementById('answer').innerHTML='<div class="hint">Could not load hotspots: '+e+'</div>'; });
+</script>
+</body>
+</html>

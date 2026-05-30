@@ -1,0 +1,76 @@
+{
+  "name": "india-ridegenie",
+  "category": "geospatial-ai-bi",
+  "title": "India RideGenie — NL Geospatial Analytics",
+  "description": "Natural-language geospatial analytics on synthetic Indian ride-hailing data: 200K trips, 160+ cities, ₹ fares, UPI payments. Provisions a Unity Catalog data layer, a Genie Space, an AI/BI dashboard, and an interactive draw-a-region FastAPI app — all in one call.",
+  "bundle": true,
+  "tags": ["genie", "ai-bi", "geospatial", "lakebase", "apps", "india"],
+
+  "defaults": {
+    "catalog": "workspace",
+    "schema": "india_rides_workshop",
+    "volume": "raw",
+    "app_name": "india-ridegenie",
+    "genie_title": "India RideGenie",
+    "dashboard_title": "India RideGenie Dashboard"
+  },
+
+  "data": {
+    "volume_files": [
+      {"local": "data/ride_zones.csv.gz", "target": "ride_zones.csv", "gzipped": true},
+      {"local": "data/rides.csv.gz",      "target": "rides.csv",      "gzipped": true}
+    ],
+    "setup_sql": "sql/setup.sql",
+    "tables": ["ride_zones", "rides_raw", "rides_enriched"],
+    "views": ["pickup_hotspots"],
+    "row_counts": {"ride_zones": 5632, "rides_raw": 200000}
+  },
+
+  "genie": {
+    "title_var": "genie_title",
+    "instructions": "genie/instructions.md",
+    "tables": [
+      {
+        "identifier": "{{CATALOG}}.{{SCHEMA}}.rides_enriched",
+        "entity_columns": ["vehicle_type", "payment_method", "time_of_day", "day_type", "pickup_day_of_week", "pickup_locality", "pickup_city", "pickup_state", "dropoff_locality", "dropoff_city", "trip_type"]
+      },
+      {
+        "identifier": "{{CATALOG}}.{{SCHEMA}}.ride_zones",
+        "entity_columns": ["locality", "city", "state", "zone_type"]
+      }
+    ],
+    "sample_questions": [
+      "Which cities have the highest GMV and average fare?",
+      "What are the top 10 pickup localities by number of rides? Include coordinates.",
+      "How does demand vary by hour, and when does surge pricing peak?",
+      "Compare average fare and ride count by vehicle type.",
+      "What share of payments are UPI vs Cash vs Card vs Wallet?"
+    ]
+  },
+
+  "dashboards": [
+    {
+      "title_var": "dashboard_title",
+      "definition": "dashboards/india_ridegenie.lvdash.json",
+      "publish": true
+    }
+  ],
+
+  "app": {
+    "name_var": "app_name",
+    "source": "app",
+    "entrypoint": "app.py",
+    "env": [
+      {"name": "HOTSPOTS_VIEW", "value": "{{CATALOG}}.{{SCHEMA}}.pickup_hotspots"}
+    ],
+    "resources": [
+      {"name": "sql-warehouse", "type": "sql_warehouse", "permission": "CAN_USE"},
+      {"name": "genie", "type": "genie_space", "permission": "CAN_RUN"}
+    ],
+    "grants": [
+      "GRANT USE CATALOG ON CATALOG {{CATALOG}} TO `{{APP_SP}}`",
+      "GRANT USE SCHEMA  ON SCHEMA  {{CATALOG}}.{{SCHEMA}} TO `{{APP_SP}}`",
+      "GRANT SELECT      ON SCHEMA  {{CATALOG}}.{{SCHEMA}} TO `{{APP_SP}}`"
+    ]
+  }
+}

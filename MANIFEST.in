@@ -1,0 +1,7 @@
+recursive-include ridegenie/conf *.json
+recursive-include ridegenie/sql *.sql
+recursive-include ridegenie/genie *.md
+recursive-include ridegenie/dashboards *.json
+recursive-include ridegenie/data *.gz
+recursive-include ridegenie/app *
+include README.md LICENSE
