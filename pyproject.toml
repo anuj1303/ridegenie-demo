@@ -20,6 +20,7 @@ Homepage = "https://github.com/anuj1303/ridegenie-demo"
 
 [tool.setuptools]
 packages = ["ridegenie"]
+include-package-data = true
 
 [tool.setuptools.package-data]
 ridegenie = [
