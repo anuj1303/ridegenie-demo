@@ -3,7 +3,7 @@ ridegenie — one-line installer for the India RideGenie Databricks demo.
 
 Usage (inside a Databricks notebook):
 
-    %pip install git+https://github.com/anuj1303/ridegenie-demo.git
+    %pip install ridegenie
     dbutils.library.restartPython()
 
     import ridegenie

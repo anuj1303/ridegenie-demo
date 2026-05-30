@@ -15,7 +15,7 @@
 
 # COMMAND ----------
 
-# MAGIC %pip install git+https://github.com/anuj1303/ridegenie-demo.git
+# MAGIC %pip install ridegenie
 # MAGIC dbutils.library.restartPython()
 
 # COMMAND ----------

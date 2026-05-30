@@ -1,5 +1,9 @@
 # 🛺 ridegenie — India RideGenie demo, installed in one line
 
+[![PyPI](https://img.shields.io/pypi/v/ridegenie.svg)](https://pypi.org/project/ridegenie/)
+[![Python](https://img.shields.io/pypi/pyversions/ridegenie.svg)](https://pypi.org/project/ridegenie/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 A [`dbdemos`](https://github.com/databricks-demos/dbdemos)-style installer for the **India RideGenie**
 demo: natural-language **geospatial analytics** on synthetic Indian ride-hailing data —
 **200K trips · 160+ cities · ₹ fares · UPI payments**.
@@ -18,12 +22,14 @@ One call provisions the whole thing into *your* Databricks workspace:
 ## Quick start (Databricks notebook)
 
 ```python
-%pip install git+https://github.com/anuj1303/ridegenie-demo.git
+%pip install ridegenie
 dbutils.library.restartPython()
 
 import ridegenie
 ridegenie.install("india-ridegenie")
 ```
+
+> Want the bleeding edge (unreleased `main`)? `%pip install git+https://github.com/anuj1303/ridegenie-demo.git`
 
 That's it. The installer prints links to your Genie Space, Dashboard, and App when it finishes.
 
