@@ -13,4 +13,4 @@ env:
   - name: "GENIE_SPACE_ID"
     valueFrom: "genie"
   - name: "HOTSPOTS_VIEW"
-    value: "workspace.india_rides_workshop.pickup_hotspots"
+    value: "{{CATALOG}}.{{SCHEMA}}.pickup_hotspots"
