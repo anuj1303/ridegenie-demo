@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "One-line installer for the India RideGenie Databricks demo (data + Genie + AI/BI dashboard + app)."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Anuj Lathi" }]
 keywords = ["databricks", "genie", "ai-bi", "geospatial", "demo", "dbdemos"]
 dependencies = [
