@@ -246,18 +246,23 @@ class Installer:
         tables.sort(key=lambda t: t["identifier"])
         space = {"version": 2, "data_sources": {"tables": tables}}
 
-        created = self.w.genie.create_space(
-            warehouse_id=self.warehouse_id, serialized_space=json.dumps(space),
-            title=self.genie_title, description=self.conf["description"][:900])
-        self.genie_space_id = created.space_id
+        # Use raw REST (not the SDK genie.* helpers) so this works on whatever
+        # databricks-sdk version the Databricks Runtime ships — older runtimes
+        # lack GenieAPI.create_space/update_space. The endpoints exist regardless.
+        created = self.api.do("POST", "/api/2.0/genie/spaces", body={
+            "warehouse_id": self.warehouse_id, "serialized_space": json.dumps(space),
+            "title": self.genie_title, "description": self.conf["description"][:900]})
+        self.genie_space_id = created["space_id"]
         _log("genie", f"created '{self.genie_title}' ({self.genie_space_id})")
 
-        # add instructions (fetch serialized space, patch, update)
+        # add instructions: fetch serialized space, inject instructions, PATCH update
         instr = _render(_pkg_text(gconf["instructions"]), ctx)
-        got = self.w.genie.get_space(self.genie_space_id, include_serialized_space=True)
-        base = json.loads(got.serialized_space)
+        got = self.api.do("GET", f"/api/2.0/genie/spaces/{self.genie_space_id}",
+                          query={"include_serialized_space": "true"})
+        base = json.loads(got["serialized_space"])
         base["instructions"] = {"text_instructions": [{"id": uuid.uuid4().hex, "content": [instr]}]}
-        self.w.genie.update_space(self.genie_space_id, serialized_space=json.dumps(base))
+        self.api.do("PATCH", f"/api/2.0/genie/spaces/{self.genie_space_id}",
+                    body={"serialized_space": json.dumps(base)})
         _log("genie", "instructions applied")
 
     # -- 3. dashboard ------------------------------------------------------
